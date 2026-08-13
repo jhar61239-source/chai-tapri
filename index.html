@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BCA CHAI TAPRI — Online Jukebox</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Rozha+One&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --bg-deep: #0e0906;
+    --chai-gold: #e58e38;
+    --chai-amber: #d06d19;
+    --chai-cream: #f4e8d3;
+    --tapri-red: #c0392b;
+    --wood-dark: #1b120c;
+    --glass-bg: rgba(20,14,10,.75);
+    --glass-border: rgba(229,142,56,.3);
+    --neon-glow: rgba(229,142,56,.4);
+
+    --font-heading: 'Rozha One',serif;
+    --font-code: 'Fira Code',monospace;
+    --font-sans: 'Plus Jakarta Sans',sans-serif;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    user-select:none;
+}
+
+body {
+    background:var(--bg-deep);
+    color:var(--chai-cream);
+    font-family:var(--font-sans);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+.bg-canvas {
+    position:fixed;
+    inset:0;
+    z-index:-2;
+
+    background:
+    radial-gradient(circle at 50% 30%,rgba(229,142,56,.18),transparent 60%),
+    radial-gradient(circle at 10% 80%,rgba(192,57,43,.12),transparent 50%),
+    linear-gradient(180deg,#090604,#150d08 50%,#080503);
+}
+
+.vignette {
+    position:fixed;
+    inset:0;
+    box-shadow:inset 0 0 150px rgba(0,0,0,.85);
+    pointer-events:none;
+    z-index:-1;
+}
+
+/* HEADER */
+
+header {
+    padding:1.8rem 2rem .5rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    max-width:1300px;
+    margin:auto;
+}
+
+.badge-tag {
+    background:rgba(192,57,43,.2);
+    border:1px solid rgba(192,57,43,.5);
+    color:#e74c3c;
+    font-family:var(--font-code);
+    font-size:.75rem;
+    padding:.3rem .8rem;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+}
+
+.live-dot {
+    width:7px;
+    height:7px;
+    background:#2ecc71;
+    border-radius:50%;
+    box-shadow:0 0 8px #2ecc71;
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity:.4;
+        transform:scale(.85);
+    }
+}
+
+.tapri-stats {
+    display:flex;
+    gap:1.5rem;
+    font-family:var(--font-code);
+    font-size:.8rem;
+    color:rgba(244,232,211,.7);
+}
+
+.stat-item strong {
+    color:var(--chai-gold);
+}
+
+/* MAIN */
+
+main {
+    max-width:1200px;
+    margin:auto;
+    padding:1rem 1.5rem 10rem;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.hero-title {
+    text-align:center;
+    margin-top:1rem;
+}
+
+.hero-title h1 {
+    font-family:var(--font-heading);
+    font-size:clamp(2.8rem,7vw,5.5rem);
+    line-height:1.05;
+    text-shadow:0 4px 25px rgba(229,142,56,.3);
+}
+
+.hero-title h1 span {
+    color:var(--chai-gold);
+    font-style:italic;
+}
+
+.subtitle {
+    font-family:var(--font-code);
+    color:rgba(244,232,211,.65);
+    margin-top:.8rem;
+    font-size:clamp(.8rem,1.8vw,1.1rem);
+}
+
+.highlight {
+    color:var(--chai-gold);
+}
+
+/* QUOTE */
+
+.quote-container {
+    margin-top:1.5rem;
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    padding:.75rem 1.5rem;
+    border-radius:30px;
+    max-width:650px;
+    width:100%;
+    text-align:center;
+    backdrop-filter:blur(12px);
+}
+
+.quote-icon {
+    color:var(--chai-gold);
+}
+
+.quote-text {
+    display:inline;
+    font-style:italic;
+    color:#e2d3be;
+}
+
+/* CHAI */
+
+.center-stage {
+    margin:2.5rem 0 1.5rem;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+}
+
+.chai-interactive-wrapper {
+    width:220px;
+    height:280px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    transition:.3s;
+}
+
+.chai-interactive-wrapper:hover {
+    transform:scale(1.05);
+}
+
+.cutting-glass-svg {
+    width:180px;
+    height:250px;
+    filter:drop-shadow(0 15px 25px rgba(0,0,0,.7));
+}
+
+.steam-container {
+    position:absolute;
+    top:20px;
+    width:100px;
+    height:80px;
+}
+
+.steam-puff {
+    position:absolute;
+    bottom:0;
+    background:radial-gradient(circle,rgba(255,255,255,.3),transparent 70%);
+    border-radius:50%;
+    filter:blur(8px);
+    animation:rise 3.5s infinite ease-out;
+    opacity:0;
+}
+
+.s1 {
+    width:35px;
+    height:35px;
+    left:20%;
+}
+
+.s2 {
+    width:45px;
+    height:45px;
+    left:45%;
+    animation-delay:1.2s;
+}
+
+.s3 {
+    width:30px;
+    height:30px;
+    left:70%;
+    animation-delay:2.1s;
+}
+
+@keyframes rise {
+
+    0% {
+        transform:translateY(0) scale(.8);
+        opacity:0;
+    }
+
+    30% {
+        opacity:.6;
+    }
+
+    100% {
+        transform:translateY(-90px) scale(1.8);
+        opacity:0;
+    }
+}
+
+.tapri-counter-badge {
+    background:rgba(229,142,56,.15);
+    border:1px solid var(--chai-gold);
+    padding:.4rem 1.2rem;
+    border-radius:20px;
+    font-family:var(--font-code);
+}
+
+.click-hint {
+    font-size:.75rem;
+    color:rgba(244,232,211,.5);
+    margin-top:.4rem;
+}
+
+/* CARDS */
+
+.nostalgia-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:1.5rem;
+    width:100%;
+    margin-top:2rem;
+}
+
+.nostalgia-card {
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:16px;
+    padding:1.4rem;
+    backdrop-filter:blur(10px);
+    transition:.3s;
+}
+
+.nostalgia-card:hover {
+    transform:translateY(-5px);
+    border-color:rgba(229,142,56,.5);
+}
+
+.card-title {
+    font-family:var(--font-code);
+    color:var(--chai-gold);
+    font-weight:600;
+}
+
+.card-content {
+    font-size:.88rem;
+    line-height:1.5;
+    margin-top:.8rem;
+}
+
+.slang-list {
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:.5rem;
+    margin-top:.8rem;
+}
+
+.slang-list li {
+    font-family:var(--font-code);
+    font-size:.8rem;
+    background:rgba(0,0,0,.25);
+    padding:.5rem .75rem;
+    border-left:2px solid var(--chai-gold);
+}
+
+/* MUSIC PLAYER */
+
+.music-player-bar {
+    position:fixed;
+    bottom:1rem;
+    left:50%;
+    transform:translateX(-50%);
+    width:calc(100% - 2rem);
+    max-width:850px;
+    background:rgba(16,10,7,.94);
+    border:1px solid rgba(229,142,56,.4);
+    border-radius:20px;
+    padding:1rem 1.5rem;
+    backdrop-filter:blur(18px);
+    box-shadow:0 15px 35px rgba(0,0,0,.8);
+    z-index:1000;
+}
+
+.player-main-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+}
+
+.track-info {
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+    min-width:0;
+}
+
+.cassette-art {
+    width:44px;
+    height:44px;
+    background:#25150c;
+    border:1px solid var(--chai-gold);
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.cassette-reels {
+    display:flex;
+    gap:6px;
+}
+
+.reel {
+    width:10px;
+    height:10px;
+    border:1.5px dashed var(--chai-gold);
+    border-radius:50%;
+}
+
+.playing .reel {
+    animation:spin 2s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform:rotate(360deg);
+    }
+}
+
+.track-text {
+    min-width:0;
+}
+
+.track-title {
+    font-size:.88rem;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.track-subtitle {
+    font-size:.7rem;
+    color:var(--chai-gold);
+    font-family:var(--font-code);
+}
+
+.player-controls {
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+}
+
+.ctrl-btn {
+    border:0;
+    background:transparent;
+    color:var(--chai-cream);
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.ctrl-btn:hover {
+    background:rgba(229,142,56,.2);
+}
+
+.play-btn {
+    background:var(--chai-gold);
+    color:#0e0906;
+}
+
+.progress-bar-container {
+    margin-top:.8rem;
+    width:100%;
+    height:5px;
+    background:rgba(255,255,255,.12);
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.progress-fill {
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--chai-amber),var(--chai-gold));
+    border-radius:5px;
+}
+
+.time-display {
+    display:flex;
+    justify-content:space-between;
+    margin-top:.3rem;
+    font-family:var(--font-code);
+    font-size:.65rem;
+    color:rgba(244,232,211,.5);
+}
+
+.kbd-hint {
+    position:fixed;
+    bottom:5.5rem;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:var(--font-code);
+    font-size:.7rem;
+    color:rgba(244,232,211,.45);
+}
+
+kbd {
+    color:var(--chai-gold);
+}
+
+/* MOBILE */
+
+@media(max-width:650px) {
+
+    header {
+        flex-direction:column;
+        gap:.8rem;
+    }
+
+    .tapri-stats {
+        flex-wrap:wrap;
+        justify-content:center;
+        text-align:center;
+    }
+
+    .music-player-bar {
+        width:calc(100% - 1rem);
+        padding:.8rem;
+    }
+
+    .player-main-row {
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .player-controls {
+        justify-content:center;
+    }
+
+    .kbd-hint {
+        display:none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg-canvas"></div>
+<div class="vignette"></div>
+
+<header>
+
+<div class="badge-tag">
+<span class="live-dot"></span>
+Tapri Status: BOILING & CODING
+</div>
+
+<div class="tapri-stats">
+
+<div class="stat-item">
+Khata Due: <strong>₹145</strong>
+</div>
+
+<div class="stat-item">
+WiFi: <strong>ONLINE</strong>
+</div>
+
+<div class="stat-item">
+Backlogs: <strong>3 Active</strong>
+</div>
+
+</div>
+
+</header>
+
+
+<main>
+
+<div class="hero-title">
+
+<h1>
+BCA CHAI <span>TAPRI</span>
+</h1>
+
+<div class="subtitle">
+
+The Unofficial C-Language Debugging,
+Sessional Survival &
+<span class="highlight">
+Late Night Nostalgia Hub
+</span>
+
+</div>
+
+</div>
+
+
+<div class="quote-container">
+
+<span class="quote-icon">☕</span>
+
+<span class="quote-text" id="quote-ticker">
+"Code chale na chale, Tapri ki cutting chai hamesha hit rehti hai."
+</span>
+
+</div>
+
+
+<!-- CHAI -->
+
+<div class="center-stage" id="chai-stage">
+
+<div class="chai-interactive-wrapper" id="chai-wrapper">
+
+<div class="steam-container">
+
+<div class="steam-puff s1"></div>
+<div class="steam-puff s2"></div>
+<div class="steam-puff s3"></div>
+
+</div>
+
+
+<svg
+class="cutting-glass-svg"
+viewBox="0 0 100 130"
+xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+
+<linearGradient
+id="chai-gradient"
+x1="50"
+y1="45"
+x2="50"
+y2="117">
+
+<stop offset="0%" stop-color="#e58e38"/>
+<stop offset="60%" stop-color="#b85a15"/>
+<stop offset="100%" stop-color="#7a3407"/>
+
+</linearGradient>
+
+</defs>
+
+<path
+d="M20 15 L30 115 C30 118 33 120 37 120 L63 120 C67 120 70 118 70 115 L80 15 Z"
+fill="rgba(255,255,255,.06)"
+stroke="rgba(255,255,255,.35)"
+stroke-width="2"/>
+
+<path
+d="M24 45 L30 113 C30 115 33 117 37 117 L63 117 C67 117 70 115 70 113 L76 45 Z"
+fill="url(#chai-gradient)"/>
+
+<ellipse
+cx="50"
+cy="45"
+rx="26"
+ry="4"
+fill="#e8a86b"/>
+
+</svg>
+
+</div>
+
+
+<div class="tapri-counter-badge">
+
+Total Cutting Chai Brewed:
+
+<strong
+id="chai-count"
+style="color:var(--chai-gold);font-size:1.1rem;">
+
+157
+
+</strong>
+
+</div>
+
+
+<div class="click-hint">
+
+Click glass or press
+<kbd>SPACE</kbd> /
+<kbd>C</kbd>
+
+</div>
+
+</div>
+
+
+<!-- CARDS -->
+
+<div class="nostalgia-grid">
+
+<div class="nostalgia-card">
+
+<div class="card-title">
+💻 The Turbo C++ Vault
+</div>
+
+<div class="card-content">
+
+Blue screen editor, pressing
+<code>CTRL + F9</code>
+like a prayer and hoping
+<code>conio.h</code>
+doesn't throw an error.
+
+</div>
+
+<ul class="slang-list">
+
+<li>
+<code>clrscr();</code>
+</li>
+
+<li>
+<code>getch();</code>
+</li>
+
+</ul>
+
+</div>
+
+
+<div class="nostalgia-card">
+
+<div class="card-title">
+🗣️ Tapri Vocabulary
+</div>
+
+<ul class="slang-list">
+
+<li>
+<strong>Ek Cutting de na bhai</strong>
+</li>
+
+<li>
+<strong>Proxy lagado</strong>
+</li>
+
+<li>
+<strong>KT / Backlog Therapy</strong>
+</li>
+
+</ul>
+
+</div>
+
+
+<div class="nostalgia-card">
+
+<div class="card-title">
+📝 The Diary of Udar Khata
+</div>
+
+<div class="card-content">
+
+A small yellowed notebook behind the tea kettle
+containing debts higher than our semester GPA.
+
+</div>
+
+<div
+style="
+margin-top:.8rem;
+font-family:var(--font-code);
+font-size:.75rem;
+color:var(--chai-gold);
+">
+
+Current Balance:
+3 Samosas + 8 Cutting Chais = ₹105
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+
+<div class="kbd-hint">
+
+Press <kbd>C</kbd> or <kbd>SPACE</kbd> for Chai |
+Press <kbd>P</kbd> to Play/Pause
+
+</div>
+
+
+<!-- ONLINE MUSIC PLAYER -->
+
+<div class="music-player-bar">
+
+<div class="player-main-row">
+
+<div class="track-info">
+
+<div class="cassette-art" id="cassette-box">
+
+<div class="cassette-reels">
+
+<div class="reel"></div>
+<div class="reel"></div>
+
+</div>
+
+</div>
+
+
+<div class="track-text">
+
+<div
+class="track-title"
+id="player-track-title">
+
+Loading playlist...
+
+</div>
+
+<div
+class="track-subtitle"
+id="player-track-sub">
+
+BCA Chai Tapri • Online Jukebox
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="player-controls">
+
+<button
+class="ctrl-btn"
+id="btn-prev"
+title="Previous">
+
+⏮
+
+</button>
+
+
+<button
+class="ctrl-btn play-btn"
+id="btn-play-pause"
+title="Play / Pause">
+
+<span id="play-icon">▶</span>
+<span
+id="pause-icon"
+style="display:none">
+
+Ⅱ
+
+</span>
+
+</button>
+
+
+<button
+class="ctrl-btn"
+id="btn-next"
+title="Next">
+
+⏭
+
+</button>
+
+</div>
+
+</div>
+
+
+<div
+class="progress-bar-container"
+id="progress-container">
+
+<div
+class="progress-fill"
+id="progress-fill">
+</div>
+
+</div>
+
+
+<div class="time-display">
+
+<span id="time-current">
+00:00
+</span>
+
+<span id="playlist-count-status">
+0 tracks
+</span>
+
+<span id="time-total">
+00:00
+</span>
+
+</div>
+
+</div>
+
+
+<!-- AUDIO -->
+
+<audio id="audio-engine"></audio>
+
+
+<script>
+
+/* ==========================================
+   QUOTES
+========================================== */
+
+const nostalgicQuotes = [
+
+"Code chale na chale, Tapri ki cutting chai hamesha hit rehti hai.",
+
+"C Language ki Class se zyada seekhna toh Sharma Ji ki Tapri pe hua hai.",
+
+"Segmentation Fault - Time to take a 15 min Chai break.",
+
+"External Examiner: What is a Pointer?",
+
+"Semester Backlog + Hot Samosa + Songs = College Vibe.",
+
+"Turbo C++ crash hone ke baad bas Cutting Chai."
+
+];
+
+let quoteIndex = 0;
+
+const quoteElem =
+document.getElementById("quote-ticker");
+
+setInterval(() => {
+
+quoteIndex =
+(quoteIndex + 1) %
+nostalgicQuotes.length;
+
+quoteElem.textContent =
+`"${nostalgicQuotes[quoteIndex]}"`;
+
+},5000);
+
+
+/* ==========================================
+   CHAI COUNTER
+========================================== */
+
+let chaiCounter = 157;
+
+const chaiStage =
+document.getElementById("chai-stage");
+
+const chaiWrapper =
+document.getElementById("chai-wrapper");
+
+const chaiCountDisplay =
+document.getElementById("chai-count");
+
+
+function triggerChaiBrew() {
+
+chaiCounter++;
+
+chaiCountDisplay.textContent =
+chaiCounter;
+
+chaiWrapper.style.transform =
+"scale(1.12) rotate(-3deg)";
+
+setTimeout(() => {
+
+chaiWrapper.style.transform = "";
+
+},250);
+
+}
+
+
+chaiStage.addEventListener(
+"click",
+triggerChaiBrew
+);
+
+
+/* ==========================================
+   KEYBOARD
+========================================== */
+
+window.addEventListener("keydown",(e)=>{
+
+if(
+e.code === "Space" ||
+e.code === "KeyC"
+){
+
+if(e.code === "Space")
+e.preventDefault();
+
+triggerChaiBrew();
+
+}
+
+if(e.code === "KeyP"){
+
+togglePlayPause();
+
+}
+
+});
+
+
+/* ==========================================
+   ONLINE MUSIC PLAYER
+========================================== */
+
+const audio =
+document.getElementById("audio-engine");
+
+const trackTitle =
+document.getElementById("player-track-title");
+
+const trackSub =
+document.getElementById("player-track-sub");
+
+const playlistStatus =
+document.getElementById("playlist-count-status");
+
+const playIcon =
+document.getElementById("play-icon");
+
+const pauseIcon =
+document.getElementById("pause-icon");
+
+const cassetteBox =
+document.getElementById("cassette-box");
+
+const progressFill =
+document.getElementById("progress-fill");
+
+const progressContainer =
+document.getElementById("progress-container");
+
+const timeCurrent =
+document.getElementById("time-current");
+
+const timeTotal =
+document.getElementById("time-total");
+
+
+/* ==========================================
+   YOUR ONLINE SONGS
+========================================== */
+
+const playlist = [
+
+{
+title:"Song 1",
+file:"music/song (2).mp3"
+},
+
+];
+
+
+let currentTrackIndex = 0;
+
+
+/* ==========================================
+   LOAD TRACK
+========================================== */
+
+function loadTrack(index){
+
+if(
+playlist.length === 0 ||
+!playlist[index]
+)return;
+
+const track =
+playlist[index];
+
+audio.src =
+track.file;
+
+trackTitle.textContent =
+track.title;
+
+trackSub.textContent =
+`Track ${index + 1} of ${playlist.length} • Online Jukebox`;
+
+playlistStatus.textContent =
+`${playlist.length} tracks`;
+
+audio.load();
+
+}
+
+
+/* ==========================================
+   PLAY
+========================================== */
+
+function playAudio(){
+
+audio.play()
+.then(()=>{
+
+playIcon.style.display =
+"none";
+
+pauseIcon.style.display =
+"inline";
+
+cassetteBox.classList.add(
+"playing"
+);
+
+})
+.catch(error=>{
+
+console.log(
+"Press Play to start music.",
+error
+);
+
+});
+
+}
+
+
+/* ==========================================
+   PAUSE
+========================================== */
+
+function pauseAudio(){
+
+audio.pause();
+
+playIcon.style.display =
+"inline";
+
+pauseIcon.style.display =
+"none";
+
+cassetteBox.classList.remove(
+"playing"
+);
+
+}
+
+
+/* ==========================================
+   TOGGLE
+========================================== */
+
+function togglePlayPause(){
+
+if(audio.paused){
+
+playAudio();
+
+}else{
+
+pauseAudio();
+
+}
+
+}
+
+
+document
+.getElementById("btn-play-pause")
+.addEventListener(
+"click",
+togglePlayPause
+);
+
+
+/* ==========================================
+   NEXT
+========================================== */
+
+document
+.getElementById("btn-next")
+.addEventListener(
+"click",
+()=>{
+
+currentTrackIndex++;
+
+if(
+currentTrackIndex >=
+playlist.length
+){
+
+currentTrackIndex = 0;
+
+}
+
+loadTrack(currentTrackIndex);
+
+playAudio();
+
+}
+);
+
+
+/* ==========================================
+   PREVIOUS
+========================================== */
+
+document
+.getElementById("btn-prev")
+.addEventListener(
+"click",
+()=>{
+
+currentTrackIndex--;
+
+if(currentTrackIndex < 0){
+
+currentTrackIndex =
+playlist.length - 1;
+
+}
+
+loadTrack(currentTrackIndex);
+
+playAudio();
+
+}
+);
+
+
+/* ==========================================
+   AUTO NEXT
+========================================== */
+
+audio.addEventListener(
+"ended",
+()=>{
+
+currentTrackIndex++;
+
+if(
+currentTrackIndex >=
+playlist.length
+){
+
+currentTrackIndex = 0;
+
+}
+
+loadTrack(currentTrackIndex);
+
+playAudio();
+
+}
+);
+
+
+/* ==========================================
+   PROGRESS
+========================================== */
+
+audio.addEventListener(
+"timeupdate",
+()=>{
+
+if(!audio.duration)
+return;
+
+const percentage =
+(audio.currentTime /
+audio.duration) * 100;
+
+progressFill.style.width =
+percentage + "%";
+
+timeCurrent.textContent =
+formatTime(audio.currentTime);
+
+timeTotal.textContent =
+formatTime(audio.duration);
+
+}
+);
+
+
+/* ==========================================
+   SEEK
+========================================== */
+
+progressContainer.addEventListener(
+"click",
+(e)=>{
+
+if(!audio.duration)
+return;
+
+const rect =
+progressContainer
+.getBoundingClientRect();
+
+const clickX =
+e.clientX - rect.left;
+
+const percentage =
+clickX / rect.width;
+
+audio.currentTime =
+audio.duration * percentage;
+
+}
+);
+
+
+/* ==========================================
+   FORMAT TIME
+========================================== */
+
+function formatTime(seconds){
+
+if(
+!seconds ||
+isNaN(seconds)
+){
+
+return "00:00";
+
+}
+
+const mins =
+Math.floor(seconds / 60);
+
+const secs =
+Math.floor(seconds % 60);
+
+return `${mins < 10 ? "0" : ""}${mins}:` +
+`${secs < 10 ? "0" : ""}${secs}`;
+
+}
+
+
+/* ==========================================
+   START FIRST TRACK
+========================================== */
+
+loadTrack(0);
+
+</script>
+
+</body>
+</html>
