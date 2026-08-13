@@ -1038,7 +1038,7 @@ document.getElementById("time-total");
 const playlist = [
 
 {
-title:"Song 1",
+title:"Nepali Highway Beats",
 file:"music/song.mp3"
 },
 
@@ -1051,6 +1051,20 @@ let currentTrackIndex = 0;
 /* ==========================================
    LOAD TRACK
 ========================================== */
+    /* START FIRST TRACK */
+
+loadTrack(0);
+
+audio.addEventListener("error", () => {
+
+    console.error("Audio loading error:", audio.error);
+
+    alert(
+        "Cannot load song.mp3.\n\n" +
+        "Make sure the filename is exactly: song.mp3"
+    );
+
+});
 
 function loadTrack(index){
 
